@@ -7,7 +7,7 @@ const stats = [
   {
     value: 55711,
     suffix: " m²",
-    label: "Área a transferir a CIFCO",
+    label: "Área en riesgo",
     sublabel: "11.71% del total del Parque Bicentenario",
     color: "#EF4444",
   },
@@ -29,7 +29,7 @@ const stats = [
     value: 25,
     suffix: "%",
     label: "Estimado a Deforestar",
-    sublabel: "del terreno transferido será talado",
+    sublabel: "del área en riesgo podría perderse",
     color: "#BEF6AF",
   },
 ];

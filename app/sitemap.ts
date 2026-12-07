@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${base}/inconsistencias-del-gobierno`,
+      url: `${base}/quien-vive-aqui`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
@@ -24,7 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
-      url: `${base}/datos-del-proyecto`,
+      url: `${base}/datos-del-bosque`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,

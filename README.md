@@ -1,6 +1,6 @@
 # Salvemos El Espino 🌳
 
-Sitio web del movimiento ciudadano para proteger el Ecoparque El Espino — el pulmón verde de San Salvador — del proyecto de construcción CIFCO que amenaza sus 91 hectáreas de bosque protegido.
+Sitio web del movimiento ciudadano para proteger el Ecoparque El Espino — el pulmón verde de San Salvador — y sus 91 hectáreas de bosque protegido.
 
 **Producción:** [salvemoselespino.vercel.app](https://salvemoselespino.vercel.app)
 **Petición:** [change.org](https://www.change.org/p/salvemos-el-espino-protejamos-el-pulm%C3%B3n-de-san-salvador)

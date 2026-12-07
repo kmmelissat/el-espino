@@ -21,12 +21,12 @@ export const metadata: Metadata = {
   ),
   title: "Salvemos El Espino | Protege el Pulmón de San Salvador",
   description:
-    "Únete al movimiento ciudadano para salvar El Espino del proyecto CIFCO. Firma la petición y protege el pulmón verde de San Salvador.",
-  keywords: ["El Espino", "CIFCO", "San Salvador", "ambiente", "protesta", "naturaleza", "medio ambiente"],
+    "Únete al movimiento ciudadano para salvar El Espino. Firma la petición y protege el pulmón verde de San Salvador.",
+  keywords: ["El Espino", "San Salvador", "bosque urbano", "ambiente", "protesta", "naturaleza", "medio ambiente"],
   openGraph: {
     title: "Salvemos El Espino | Protege el Pulmón de San Salvador",
     description:
-      "Únete al movimiento ciudadano para salvar El Espino del proyecto CIFCO. 91 hectáreas de bosque en peligro.",
+      "Únete al movimiento ciudadano para salvar El Espino. 91 hectáreas de bosque en peligro.",
     type: "website",
     locale: "es_SV",
     siteName: "Salvemos El Espino",

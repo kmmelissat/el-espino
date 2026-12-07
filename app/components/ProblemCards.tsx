@@ -49,10 +49,10 @@ const problems = [
   {
     number: "05",
     emoji: "🏗️",
-    tag: "El Proyecto CIFCO",
+    tag: "Cemento sobre bosque",
     title: "Sacrificando el futuro por un edificio.",
     description:
-      "55,711 m² de bosque protegido serán cemento para un centro de convenciones. Violando leyes ambientales. Ignorando el clamor ciudadano. ¿Realmente vale más ese edificio que el único pulmón verde de la capital? ¿Quién tomó esa decisión por todos nosotros?",
+      "55,711 m² de bosque protegido podrían volverse cemento. Cada árbol que cae es sombra, agua y aire que la ciudad pierde. ¿Realmente vale más un edificio que el único pulmón verde de la capital?",
     color: "#7C3AED",
     accent: "#EDE9FE",
   },

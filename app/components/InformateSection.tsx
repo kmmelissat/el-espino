@@ -7,15 +7,15 @@ import Image from "next/image";
 
 const articles = [
   {
-    slug: "/inconsistencias-del-gobierno",
-    category: "Investigación",
-    categoryColor: "#DC2626",
-    title: "Las inconsistencias del gobierno en El Espino",
+    slug: "/quien-vive-aqui",
+    category: "Biodiversidad",
+    categoryColor: "#0F8845",
+    title: "Quién vive en El Espino",
     excerpt:
-      "Declaraciones contradictorias, datos que no cuadran y decisiones que ignoraron el marco legal. Un análisis de lo que el gobierno ha dicho — y lo que realmente hizo.",
-    image: "/assets/informate/gobierno.jpg",
+      "Torogoces, mapaches, tucanes y árboles centenarios. Un recorrido por los vecinos del bosque que casi nadie conoce, y por qué dependen de que siga en pie.",
+    image: "/assets/mapache1.jpg",
     readTime: "8 min",
-    tag: "⚠️ Denuncia",
+    tag: "🦜 Fauna y flora",
     featured: true,
   },
   {
@@ -24,20 +24,20 @@ const articles = [
     categoryColor: "#7C3AED",
     title: "Cronología de eventos: cómo llegamos hasta aquí",
     excerpt:
-      "Desde la primera concesión hasta las últimas excavaciones. Una línea de tiempo con fechas, actores y decisiones clave que definen el destino del Ecoparque.",
+      "De finca cafetalera a pulmón verde de la ciudad. Una línea de tiempo con los momentos que hicieron de El Espino lo que es hoy.",
     image: "/assets/informate/cronologia.jpg",
     readTime: "6 min",
     tag: "📅 Línea de tiempo",
     featured: false,
   },
   {
-    slug: "/datos-del-proyecto",
+    slug: "/datos-del-bosque",
     category: "Datos",
     categoryColor: "#0369A1",
-    title: "Datos específicos del proyecto CIFCO",
+    title: "El bosque en números",
     excerpt:
-      "55,711 m², leyes violadas, estudios de impacto ignorados. Todo lo que necesitas saber sobre el proyecto que amenaza el pulmón verde de San Salvador.",
-    image: "/assets/informate/datoss.png",
+      "91 hectáreas, más de 250 árboles marcados y más de 100 años de historia. Todo lo que necesitas saber sobre el pulmón verde de San Salvador.",
+    image: "/assets/ecoparque3.jpeg",
     readTime: "5 min",
     tag: "📊 Cifras",
     featured: false,

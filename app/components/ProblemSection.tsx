@@ -19,7 +19,7 @@ const stats = [
     value: 55711,
     suffix: " m²",
     label: "En Peligro Inmediato",
-    sublabel: "área afectada por el proyecto CIFCO",
+    sublabel: "de bosque en riesgo",
     color: "#EF4444",
   },
   {
@@ -27,7 +27,7 @@ const stats = [
     value: 7000,
     suffix: "+",
     label: "Firmas Recolectadas",
-    sublabel: "salvadoreños dicen #NoAlCIFCO",
+    sublabel: "salvadoreños dicen #TodosSomosElEspino",
     color: "#FF6B35",
   },
   {
@@ -71,9 +71,9 @@ const problems = [
   },
   {
     emoji: "🏗️",
-    title: "Proyecto CIFCO",
+    title: "Cemento sobre bosque",
     description:
-      "Planea construir en 55,711 m² de área protegida, violando leyes ambientales vigentes.",
+      "55,711 m² de área protegida podrían convertirse en concreto. Lo que se construye ahí, no vuelve a crecer.",
     color: "#8B5CF6",
   },
   {
