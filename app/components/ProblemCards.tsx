@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { gsap, useGSAP, motionOK, riseChars, kicker } from "./gsap";
 import { ArrowUpRight } from "lucide-react";
 import { PETITION_URL, SIGNATURE_COUNT } from "@/app/constants";
 
@@ -69,73 +69,82 @@ const problems = [
 ];
 
 export default function ProblemCards() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const ref = useRef<HTMLElement>(null);
+
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add(motionOK, () => {
+      const q = gsap.utils.selector(ref);
+      kicker(q(".pKicker"), ref.current!);
+      riseChars(q(".pTitle"), q(".pTitle")[0]);
+      gsap.from(q(".pIntro"), { opacity: 0, y: 20, duration: 0.8, scrollTrigger: { trigger: q(".pIntro")[0], start: "top 85%" } });
+
+      /* cada problema: la línea se dibuja, el número gira y entra, el emoji rebota */
+      q(".pRow").forEach((row) => {
+        const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: "top 85%" } });
+        tl.from(row.querySelector(".pLine"), { scaleX: 0, transformOrigin: "left", duration: 1, ease: "expo.inOut" })
+          .from(row.querySelector(".pNum"), { rotationX: -90, opacity: 0, transformOrigin: "50% 100%", duration: 0.8, ease: "back.out(2)" }, 0.2)
+          .from(row.querySelector(".pEmoji"), { scale: 0, rotation: -60, duration: 0.7, ease: "elastic.out(1, 0.4)" }, 0.35)
+          .from(row.querySelectorAll(".pRise"), { y: 30, opacity: 0, stagger: 0.08, duration: 0.7, ease: "expo.out" }, 0.3);
+        /* se enciende cuando pasa por el centro de la pantalla */
+        gsap.fromTo(row, { opacity: 0.35 }, { opacity: 1, ease: "none", scrollTrigger: { trigger: row, start: "top 80%", end: "top 50%", scrub: true } });
+      });
+
+      /* la franja verde barre de izquierda a derecha y el reloj de arena gira */
+      gsap.from(q(".pStrip"), { clipPath: "inset(0 100% 0 0)", duration: 1.4, ease: "expo.inOut", scrollTrigger: { trigger: q(".pStrip")[0], start: "top 85%" } });
+      gsap.to(q(".pHourglass"), { rotation: 180, duration: 0.8, ease: "back.inOut(2)", repeat: -1, repeatDelay: 1.2 });
+    });
+  }, { scope: ref });
 
   return (
     <section id="problema" ref={ref} className="relative pt-20 pb-0 bg-white overflow-hidden">
       <div className="max-w-360 mx-auto px-5 sm:px-10 lg:px-16 xl:px-20">
 
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
+        <div
           className="mb-14"
         >
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.4 }}
-            className="flex items-center gap-3 text-red-600/60 text-[10px] font-bold tracking-[0.3em] uppercase mb-5"
+          <p
+            className="pKicker flex items-center gap-3 text-red-600/60 text-[10px] font-bold tracking-[0.3em] uppercase mb-5"
           >
             <span className="w-6 h-px bg-red-600/50" />
-            ⚠️ Lo que nos están quitando
-          </motion.p>
+            Lo que está en juego
+          </p>
 
-          <div className="overflow-hidden mb-1">
-            <motion.h2
-              initial={{ y: 60, opacity: 0 }}
-              animate={inView ? { y: 0, opacity: 1 } : {}}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
+          <div className="pTitle mb-4">
+          <div className="mb-1">
+            <h2
               className="font-display text-5xl sm:text-6xl md:text-5xl text-navy leading-none tracking-tight"
             >
-              El robo del
-            </motion.h2>
+              Lo que perdemos sin el
+            </h2>
           </div>
-          <div className="overflow-hidden mb-4">
-            <motion.h2
-              initial={{ y: 60, opacity: 0 }}
-              animate={inView ? { y: 0, opacity: 1 } : {}}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.13 }}
-              className="font-sans font-black text-4xl sm:text-5xl md:text-6xl leading-none tracking-tight gradient-text"
+          <div>
+            <h2
+              className="font-sans font-black text-4xl sm:text-5xl md:text-6xl leading-none tracking-tight text-green-dark"
             >
               Pulmón Verde
-            </motion.h2>
+            </h2>
           </div>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.25 }}
-            className="text-navy/50 text-base sm:text-lg max-w-2xl leading-relaxed"
+          </div>
+          <p
+            className="pIntro text-navy/50 text-base sm:text-lg max-w-2xl leading-relaxed"
           >
             Cada árbol talado es una pérdida que no tiene marcha atrás. Lo que está en juego no es solo un parque — es el agua, el aire, la temperatura y la vida de toda una ciudad.
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
 
         {/* Cards grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-16">
-          {problems.map((problem, i) => (
-            <motion.div
+          {problems.map((problem) => (
+            <div
               key={problem.title}
-              initial={{ opacity: 0, y: 20 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: 0.1 + i * 0.07 }}
-              className="group border-t border-navy/8 py-7 flex gap-5 items-start"
+              className="pRow relative group py-7 flex gap-5 items-start"
             >
+              <span className="pLine absolute left-0 right-0 top-0 h-px bg-navy/10" aria-hidden />
               {/* Number */}
               <span
-                className="hidden sm:block font-display text-4xl leading-none shrink-0 mt-0.5 opacity-25 group-hover:opacity-50 transition-opacity"
+                className="pNum hidden sm:block font-display text-4xl leading-none shrink-0 mt-0.5 opacity-25 group-hover:opacity-50 transition-opacity"
                 style={{ color: problem.color }}
               >
                 {problem.number}
@@ -144,7 +153,7 @@ export default function ProblemCards() {
               {/* Content */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-lg">{problem.emoji}</span>
+                  <span className="pEmoji inline-block text-lg">{problem.emoji}</span>
                   <span
                     className="text-[10px] font-bold tracking-widest uppercase"
                     style={{ color: problem.color }}
@@ -153,15 +162,15 @@ export default function ProblemCards() {
                   </span>
                 </div>
 
-                <h3 className="font-display text-lg sm:text-xl leading-snug text-navy mb-2">
+                <h3 className="pRise font-display text-lg sm:text-xl leading-snug text-navy mb-2">
                   {problem.title}
                 </h3>
 
-                <p className="text-navy/50 text-sm leading-relaxed">
+                <p className="pRise text-navy/50 text-sm leading-relaxed">
                   {problem.description}
                 </p>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
 
@@ -169,14 +178,11 @@ export default function ProblemCards() {
       </div>
 
       {/* Bottom CTA strip — full width */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.6, delay: 0.65 }}
-        className="mt-14 bg-green-primary overflow-hidden"
+      <div
+        className="pStrip mt-14 bg-green-primary overflow-hidden"
       >
         <div className="max-w-360 mx-auto px-5 sm:px-10 lg:px-16 xl:px-20 py-8 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8">
-          <span className="text-2xl">⏳</span>
+          <span className="pHourglass inline-block text-2xl">⏳</span>
           <div className="flex-1">
             <p className="font-display text-xl sm:text-2xl text-navy leading-snug mb-1">
               Ya somos <span className="font-black">{SIGNATURE_COUNT}</span> — vamos por 1,000,000.
@@ -195,7 +201,7 @@ export default function ProblemCards() {
             <ArrowUpRight className="w-4 h-4" />
           </a>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

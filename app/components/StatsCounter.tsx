@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { useRef } from "react";
+import { gsap, useGSAP, motionOK, countUp } from "./gsap";
 
 const stats = [
   {
@@ -34,67 +34,60 @@ const stats = [
   },
 ];
 
-function Counter({ value, suffix, color, inView }: { value: number; suffix: string; color: string; inView: boolean }) {
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    const steps = 60;
-    const increment = value / steps;
-    let current = 0;
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= value) { setCount(value); clearInterval(timer); }
-      else { setCount(Math.floor(current)); }
-    }, 2000 / steps);
-    return () => clearInterval(timer);
-  }, [inView, value]);
-
+function Counter({ value, suffix, color }: { value: number; suffix: string; color: string }) {
   return (
-    <span
-      className="font-display leading-none"
-      style={{ color, fontSize: "clamp(1.6rem, 2.8vw, 2.8rem)" }}
-    >
-      {count.toLocaleString("es-SV")}
+    <span className="font-display leading-none" style={{ color, fontSize: "clamp(1.6rem, 2.8vw, 2.8rem)" }}>
+      <span className="sNum" data-to={value}>{value.toLocaleString("es-SV")}</span>
       <span style={{ fontSize: "clamp(0.9rem, 1.6vw, 1.6rem)" }}>{suffix}</span>
     </span>
   );
 }
 
 export default function StatsCounter() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const ref = useRef<HTMLElement>(null);
+
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add(motionOK, () => {
+      const q = gsap.utils.selector(ref);
+      const tl = gsap.timeline({ scrollTrigger: { trigger: ref.current, start: "top 75%" } });
+      /* la etiqueta entra, las columnas suben y los números cuentan con un golpe al final */
+      tl.from(q(".sKicker"), { opacity: 0, x: -30, duration: 0.6, ease: "power3.out" })
+        .from(q(".sStat"), { y: 60, opacity: 0, stagger: 0.12, duration: 0.9, ease: "expo.out" }, 0.1);
+      q(".sNum").forEach((el, i) => {
+        const to = Number((el as HTMLElement).dataset.to);
+        tl.add(countUp(el, to, { duration: 2 }), 0.2 + i * 0.12)
+          .fromTo(el.parentElement, { scale: 1 }, { scale: 1.15, yoyo: true, repeat: 1, duration: 0.15, ease: "power2.out" }, 2 + i * 0.12);
+      });
+      /* el fondo respira: un brillo verde sigue el scroll */
+      gsap.fromTo(q(".sGlow"), { xPercent: -60 }, { xPercent: 60, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: true } });
+    });
+  }, { scope: ref });
 
   return (
     <section ref={ref} data-nav-theme="dark" className="relative bg-navy overflow-hidden">
       {/* Subtle radial glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(34,212,120,0.04)_0%,transparent_65%)] pointer-events-none" />
+      <div className="sGlow absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(34,212,120,0.12)_0%,transparent_55%)] pointer-events-none" />
 
       {/* Top label */}
       <div className="max-w-360 mx-auto px-5 sm:px-10 lg:px-16 xl:px-20 pt-16 pb-6">
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="flex items-center gap-3 text-white/25 text-[10px] font-bold tracking-[0.3em] uppercase"
+        <p
+          className="sKicker flex items-center gap-3 text-white/25 text-[10px] font-bold tracking-[0.3em] uppercase"
         >
           <span className="w-6 h-px bg-green-primary/40" />
           Los números no mienten
-        </motion.p>
+        </p>
       </div>
 
       {/* Stats row */}
       <div className="max-w-360 mx-auto px-5 sm:px-10 lg:px-16 xl:px-20 pb-16">
         <div className="grid grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat, i) => (
-            <motion.div
+          {stats.map((stat) => (
+            <div
               key={stat.label}
-              initial={{ opacity: 0, y: 24 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: i * 0.1 }}
-              className="py-5 pr-4 lg:pr-0 lg:pl-10 lg:first:pl-0 lg:border-l lg:border-white/8 lg:first:border-l-0 flex flex-col gap-2 group"
+              className="sStat py-5 pr-4 lg:pr-0 lg:pl-10 lg:first:pl-0 lg:border-l lg:border-white/8 lg:first:border-l-0 flex flex-col gap-2 group"
             >
-              <Counter value={stat.value} suffix={stat.suffix} color={stat.color} inView={inView} />
+              <Counter value={stat.value} suffix={stat.suffix} color={stat.color} />
 
               <div className="mt-1">
                 <p className="text-white font-bold text-sm leading-snug">{stat.label}</p>
@@ -106,7 +99,7 @@ export default function StatsCounter() {
                 className="h-px w-0 group-hover:w-full transition-all duration-500 mt-1"
                 style={{ background: `linear-gradient(90deg, ${stat.color}, transparent)` }}
               />
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

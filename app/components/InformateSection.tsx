@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { gsap, useGSAP, motionOK, riseChars, kicker, tilt } from "./gsap";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 
@@ -45,8 +45,29 @@ const articles = [
 ];
 
 export default function InformateSection() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const ref = useRef<HTMLElement>(null);
+
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add(motionOK, () => {
+      const q = gsap.utils.selector(ref);
+      kicker(q(".iKicker"), ref.current!);
+      riseChars(q(".iTitle"), q(".iTitle")[0]);
+      gsap.from(q(".iIntro"), { opacity: 0, y: 20, duration: 0.8, scrollTrigger: { trigger: q(".iTitle")[0], start: "top 80%" } });
+      /* cada tarjeta: la foto se destapa como persiana y el contenido sube */
+      q(".iCard").forEach((card, i) => {
+        const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: "top 85%" } });
+        tl.from(card, { y: 80, opacity: 0, duration: 0.9, ease: "expo.out", delay: i * 0.1 })
+          .from(card.querySelector(".iPic"), { clipPath: "inset(0 0 100% 0)", duration: 1.2, ease: "expo.inOut" }, 0.1 + i * 0.1)
+          .from(card.querySelector(".iPic img"), { scale: 1.6, duration: 1.6, ease: "expo.out" }, 0.1 + i * 0.1)
+          .from(card.querySelectorAll(".iBody > *"), { y: 20, opacity: 0, stagger: 0.07, duration: 0.6 }, 0.6 + i * 0.1);
+        /* paralaje dentro de la foto */
+        gsap.fromTo(card.querySelector(".iPic img"), { yPercent: -8 }, { yPercent: 8, ease: "none", scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: true } });
+      });
+      const offs = q(".iCard").map((c) => tilt(c as HTMLElement, 5));
+      return () => offs.forEach((off) => off());
+    });
+  }, { scope: ref });
 
   const [featured, ...rest] = articles;
 
@@ -55,69 +76,51 @@ export default function InformateSection() {
       <div className="max-w-360 mx-auto px-5 sm:px-10 lg:px-16 xl:px-20">
 
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
+        <div
           className="mb-12"
         >
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.4 }}
-            className="flex items-center gap-3 text-navy/30 text-[10px] font-bold tracking-[0.3em] uppercase mb-5"
+          <p
+            className="iKicker flex items-center gap-3 text-navy/30 text-[10px] font-bold tracking-[0.3em] uppercase mb-5"
           >
             <span className="w-6 h-px bg-green-dark/40" />
             📰 Infórmate
-          </motion.p>
+          </p>
 
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-            <div>
-              <div className="overflow-hidden mb-1">
-                <motion.h2
-                  initial={{ y: 60, opacity: 0 }}
-                  animate={inView ? { y: 0, opacity: 1 } : {}}
-                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
+            <div className="iTitle">
+              <div className="mb-1">
+                <h2
                   className="font-display text-5xl sm:text-6xl text-navy leading-none tracking-tight"
                 >
                   Lo que necesitas
-                </motion.h2>
+                </h2>
               </div>
-              <div className="overflow-hidden">
-                <motion.h2
-                  initial={{ y: 60, opacity: 0 }}
-                  animate={inView ? { y: 0, opacity: 1 } : {}}
-                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.13 }}
-                  className="font-sans font-black text-4xl sm:text-5xl leading-none tracking-tight gradient-text"
+              <div>
+                <h2
+                  className="font-sans font-black text-4xl sm:text-5xl leading-none tracking-tight text-green-dark"
                 >
                   saber.
-                </motion.h2>
+                </h2>
               </div>
             </div>
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={inView ? { opacity: 1 } : {}}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="text-navy/40 text-sm max-w-xs leading-relaxed sm:text-right"
+            <p
+              className="iIntro text-navy/40 text-sm max-w-xs leading-relaxed sm:text-right"
             >
-              Investigaciones, datos y una cronología completa para entender qué está pasando con El Espino.
-            </motion.p>
+              Historias, datos y una cronología para conocer de verdad El Espino.
+            </p>
           </div>
-        </motion.div>
+        </div>
 
         {/* Grid: featured left + two cards right */}
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
 
           {/* Featured card — 3 cols */}
-          <motion.a
+          <a
             href={featured.slug}
-            initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="lg:col-span-3 group relative flex flex-col rounded-2xl overflow-hidden bg-white border border-navy/6 hover:border-navy/15 hover:shadow-xl transition-all duration-300"
+            className="iCard lg:col-span-3 group relative flex flex-col rounded-2xl overflow-hidden bg-white border border-navy/6 hover:border-navy/15 hover:shadow-xl transition-all duration-300"
           >
             {/* Image */}
-            <div className="relative h-64 sm:h-80 lg:h-105 overflow-hidden">
+            <div className="iPic relative h-64 sm:h-80 lg:h-105 overflow-hidden">
               <Image
                 src={featured.image}
                 alt={featured.title}
@@ -141,7 +144,7 @@ export default function InformateSection() {
             </div>
 
             {/* Body */}
-            <div className="flex-1 flex flex-col p-6 gap-3">
+            <div className="iBody flex-1 flex flex-col p-6 gap-3">
               <h3 className="font-display text-xl sm:text-2xl text-navy leading-tight group-hover:text-green-dark transition-colors duration-200">
                 {featured.title}
               </h3>
@@ -155,21 +158,18 @@ export default function InformateSection() {
                 </span>
               </div>
             </div>
-          </motion.a>
+          </a>
 
           {/* Side cards — 2 cols */}
           <div className="lg:col-span-2 flex flex-col gap-5">
-            {rest.map((article, i) => (
-              <motion.a
+            {rest.map((article) => (
+              <a
                 key={article.slug}
                 href={article.slug}
-                initial={{ opacity: 0, x: 20 }}
-                animate={inView ? { opacity: 1, x: 0 } : {}}
-                transition={{ duration: 0.5, delay: 0.25 + i * 0.1 }}
-                className="group flex flex-col sm:flex-row lg:flex-col rounded-2xl overflow-hidden bg-white border border-navy/6 hover:border-navy/15 hover:shadow-lg transition-all duration-300"
+                className="iCard group flex flex-col sm:flex-row lg:flex-col rounded-2xl overflow-hidden bg-white border border-navy/6 hover:border-navy/15 hover:shadow-lg transition-all duration-300"
               >
                 {/* Image */}
-                <div className="relative h-40 sm:w-44 sm:h-auto lg:w-auto lg:h-40 shrink-0 overflow-hidden">
+                <div className="iPic relative h-40 sm:w-44 sm:h-auto lg:w-auto lg:h-40 shrink-0 overflow-hidden">
                   <Image
                     src={article.image}
                     alt={article.title}
@@ -189,7 +189,7 @@ export default function InformateSection() {
                 </div>
 
                 {/* Body */}
-                <div className="flex flex-col justify-between p-4 gap-2 flex-1">
+                <div className="iBody flex flex-col justify-between p-4 gap-2 flex-1">
                   <div>
                     <p className="text-navy/40 text-[10px] font-bold mb-1">{article.tag}</p>
                     <h3 className="font-display text-lg text-navy leading-snug group-hover:text-green-dark transition-colors duration-200">
@@ -206,7 +206,7 @@ export default function InformateSection() {
                     </span>
                   </div>
                 </div>
-              </motion.a>
+              </a>
             ))}
           </div>
 

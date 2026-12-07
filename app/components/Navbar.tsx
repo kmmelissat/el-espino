@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { gsap, ScrollTrigger, useGSAP, motionOK } from "./gsap";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
@@ -17,6 +18,20 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [darkSection, setDarkSection] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+
+  useGSAP(() => {
+    /* barra de progreso de lectura */
+    gsap.fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
+    const mm = gsap.matchMedia();
+    mm.add(motionOK, () => {
+      /* se esconde al bajar y vuelve al subir */
+      const hide = gsap.to(wrap.current, { yPercent: -110, duration: 0.4, ease: "power3.inOut", paused: true });
+      ScrollTrigger.create({ start: 120, end: "max", onUpdate: (self) => (self.direction === 1 ? hide.play() : hide.reverse()), onLeaveBack: () => hide.reverse() });
+      gsap.from(".navLink", { y: -30, opacity: 0, stagger: 0.07, duration: 0.7, ease: "back.out(2)", delay: 0.3 });
+    });
+  });
 
   useEffect(() => {
     const check = () => {
@@ -36,12 +51,13 @@ export default function Navbar() {
   }, []);
 
   return (
-    <>
+    <div ref={wrap} className="fixed top-0 left-0 right-0 z-50">
+      <div ref={bar} className="absolute left-0 right-0 top-0 h-[3px] origin-left bg-orange-vibrant z-10" aria-hidden />
       <motion.nav
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        className={`relative transition-[background-color,backdrop-filter] duration-500 ${
           scrolled
             ? "bg-[#f0fdf4]/10 backdrop-blur-md"
             : "bg-transparent"
@@ -67,7 +83,7 @@ export default function Navbar() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className={`font-semibold transition-colors duration-200 text-sm tracking-wide ${darkSection ? "text-white/80 hover:text-white" : "text-green-dark/80 hover:text-green-very-dark"}`}
+                  className={`navLink font-semibold transition-colors duration-200 text-sm tracking-wide ${darkSection ? "text-white/80 hover:text-white" : "text-green-dark/80 hover:text-green-very-dark"}`}
                 >
                   {link.label}
                 </a>
@@ -132,6 +148,6 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 }

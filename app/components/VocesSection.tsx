@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { gsap, useGSAP, motionOK, riseChars, kicker } from "./gsap";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Script from "next/script";
 
@@ -23,11 +23,31 @@ const SCROLL_AMOUNT = CARD_WIDTH + 16;
 export default function VocesSection() {
   const headerRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(headerRef, { once: true, margin: "-60px" });
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add(motionOK, () => {
+      const q = gsap.utils.selector(root);
+      kicker(q(".vKicker"), root.current!);
+      riseChars(q(".vTitle"), q(".vTitle")[0]);
+      gsap.from(q(".vBar"), { scaleY: 0, transformOrigin: "top", duration: 0.8, ease: "expo.out", scrollTrigger: { trigger: q(".vBar")[0], start: "top 85%" } });
+      gsap.from(q(".vDesc"), { opacity: 0, x: -20, duration: 0.8, delay: 0.2, scrollTrigger: { trigger: q(".vBar")[0], start: "top 85%" } });
+      /* los reels llegan como cartas repartidas en 3D */
+      gsap.from(q(".vCard"), {
+        rotationY: -70, rotationZ: () => gsap.utils.random(-8, 8), x: 200, opacity: 0, transformPerspective: 1000, transformOrigin: "0% 50%",
+        stagger: 0.1, duration: 1.1, ease: "expo.out",
+        scrollTrigger: { trigger: scrollRef.current, start: "top 85%" },
+      });
+      /* las flechas laten para invitar a deslizar */
+      gsap.to(q(".vArrowR"), { x: 6, duration: 0.6, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    });
+  }, { scope: root });
 
   const processEmbeds = () => {
-    if (typeof window !== "undefined" && (window as any).instgrm) {
-      (window as any).instgrm.Embeds.process();
+    const w = window as Window & { instgrm?: { Embeds: { process: () => void } } };
+    if (typeof window !== "undefined" && w.instgrm) {
+      w.instgrm.Embeds.process();
     }
   };
 
@@ -43,7 +63,7 @@ export default function VocesSection() {
   };
 
   return (
-    <section data-nav-theme="dark" className="relative py-24 bg-navy overflow-hidden">
+    <section ref={root} data-nav-theme="dark" className="relative py-24 bg-navy overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(34,212,120,0.05)_0%,transparent_60%)]" />
 
       <div className="relative z-10">
@@ -51,53 +71,43 @@ export default function VocesSection() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div ref={headerRef} className="mb-10 overflow-hidden">
             {/* Label */}
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5 }}
-              className="flex items-center gap-3 text-white/30 text-[10px] font-bold tracking-[0.3em] uppercase mb-6"
+            <p
+              className="vKicker flex items-center gap-3 text-white/30 text-[10px] font-bold tracking-[0.3em] uppercase mb-6"
             >
               <span className="w-8 h-px bg-green-primary/50" />
               🎙️ Voces que se suman
-            </motion.p>
+            </p>
 
             {/* Big display title */}
-            <div className="overflow-hidden mb-2">
-              <motion.h2
-                initial={{ y: 70, opacity: 0 }}
-                animate={inView ? { y: 0, opacity: 1 } : {}}
-                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
+            <div className="vTitle">
+            <div className="mb-2">
+              <h2
                 className="font-display text-6xl sm:text-4xl md:text-6xl text-white leading-none tracking-tight"
               >
                 Influencers
-              </motion.h2>
+              </h2>
             </div>
-            <div className="overflow-hidden mb-6">
-              <motion.h2
-                initial={{ y: 70, opacity: 0 }}
-                animate={inView ? { y: 0, opacity: 1 } : {}}
-                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: 0.13 }}
-                className="font-sans font-black text-4xl sm:text-5xl md:text-6xl leading-none tracking-tight gradient-text"
+            <div className="mb-6">
+              <h2
+                className="font-sans font-black text-4xl sm:text-5xl md:text-6xl leading-none tracking-tight text-green-primary"
               >
                 &amp; organizaciones
-              </motion.h2>
+              </h2>
+            </div>
             </div>
 
             {/* Description with accent bar */}
-            <motion.div
-              initial={{ opacity: 0, x: -16 }}
-              animate={inView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.5, delay: 0.3 }}
+            <div
               className="flex items-start gap-4"
             >
-              <div className="w-0.5 h-10 bg-green-primary rounded-full shrink-0 mt-0.5" />
-              <div>
+              <div className="vBar w-0.5 h-10 bg-green-primary rounded-full shrink-0 mt-0.5" />
+              <div className="vDesc">
                 <p className="font-display text-lg text-white leading-snug">alzando la voz</p>
                 <p className="text-white/40 text-sm leading-relaxed">
                   Personas y colectivos hablando sobre la amenaza al bosque El Espino.
                 </p>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
 
@@ -123,7 +133,7 @@ export default function VocesSection() {
           <button
             onClick={() => scroll("right")}
             aria-label="Siguiente"
-            className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full items-center justify-center text-white transition-all duration-200 hover:scale-110 active:scale-95"
+            className="vArrowR hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full items-center justify-center text-white transition-all duration-200 hover:scale-110 active:scale-95"
             style={{
               background: "rgba(255,255,255,0.08)",
               backdropFilter: "blur(12px)",
@@ -149,13 +159,10 @@ export default function VocesSection() {
               msOverflowStyle: "none",
             }}
           >
-            {reels.map((url, i) => (
-              <motion.div
+            {reels.map((url) => (
+              <div
                 key={url}
-                initial={{ opacity: 0, y: 20 }}
-                animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.5, delay: i * 0.06 }}
-                className="shrink-0 rounded-2xl overflow-hidden border border-white/10 bg-[#111827] shadow-xl"
+                className="vCard shrink-0 rounded-2xl overflow-hidden border border-white/10 bg-[#111827] shadow-xl"
                 style={{ width: CARD_WIDTH, scrollSnapAlign: "start" }}
               >
                 <blockquote
@@ -164,7 +171,7 @@ export default function VocesSection() {
                   data-instgrm-version="14"
                   style={{ maxWidth: "100%", minWidth: 280, width: "100%", margin: 0 }}
                 />
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
