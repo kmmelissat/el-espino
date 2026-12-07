@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP, motionOK, SplitText } from "./gsap";
+import { gsap, useGSAP, motionOK } from "./gsap";
 import { Globe, PlayCircle, Mail, Heart } from "lucide-react";
 import Image from "next/image";
 
@@ -16,8 +16,6 @@ export default function Footer() {
       tl.from(q(".fLogo"), { rotation: -180, scale: 0, duration: 1.2, ease: "elastic.out(1, 0.5)" })
         .from(q(".fCol > *"), { y: 30, opacity: 0, stagger: 0.05, duration: 0.6, ease: "expo.out" }, 0.1);
       /* el nombre gigante sube letra por letra mientras llegas al final */
-      const split = SplitText.create(q(".fGiant"), { type: "chars", mask: "chars" });
-      gsap.from(split.chars, { yPercent: 100, stagger: 0.04, ease: "power2.out", scrollTrigger: { trigger: q(".fGiant")[0], start: "top bottom", end: "bottom bottom", scrub: 0.8 } });
       /* los íconos sociales son magnéticos */
       (q(".fSocial") as HTMLElement[]).forEach((a) => {
         const x = gsap.quickTo(a, "x", { duration: 0.3 }), y = gsap.quickTo(a, "y", { duration: 0.3 });
@@ -97,9 +95,7 @@ export default function Footer() {
           </p>
         </div>
       </div>
-      <p className="fGiant select-none text-center leading-[0.8] text-[#22D478] [font-family:var(--font-climate)] text-[17vw] -mb-[2vw]" style={{ fontVariationSettings: "'YEAR' 2030" }} aria-hidden>
-        El Espino
-      </p>
+      
     </footer>
   );
 }
