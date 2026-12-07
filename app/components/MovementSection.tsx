@@ -1,50 +1,17 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { Heart, Users, Megaphone, Share2, Camera, MapPin } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { PETITION_URL } from "../constants";
+
+const climate = { fontVariationSettings: "'YEAR' 2030" };
 
 const actions = [
-  {
-    icon: Heart,
-    emoji: "✍️",
-    title: "Firma la Petición",
-    description: "Tu firma en Change.org suma presión política real. Cada nombre cuenta.",
-    cta: "Firmar Ahora",
-    href: "https://www.change.org",
-    color: "#FF6B35",
-    primary: true,
-  },
-  {
-    icon: Share2,
-    emoji: "📱",
-    title: "Comparte en Redes",
-    description: "Usa #TodosSomosElEspino y #NoAlCIFCO. Haz que la causa sea viral.",
-    cta: "Compartir",
-    href: "#compartir",
-    color: "#22D478",
-    primary: false,
-  },
-  {
-    icon: Megaphone,
-    emoji: "📣",
-    title: "Habla con tu Alcalde",
-    description: "Llama o escribe a tu municipio. Los representantes deben escuchar al pueblo.",
-    cta: "Cómo Hacerlo",
-    href: "#como",
-    color: "#3B82F6",
-    primary: false,
-  },
-  {
-    icon: Camera,
-    emoji: "📸",
-    title: "Documenta y Comparte",
-    description: "Visita El Espino, toma fotos, crea contenido. La visibilidad salva bosques.",
-    cta: "Ver Guía",
-    href: "#guia",
-    color: "#8B5CF6",
-    primary: false,
-  },
+  { title: "Firma la petición", text: "Cada nombre en Change.org es presión que no se puede ignorar.", cta: "Firmar", href: PETITION_URL },
+  { title: "Haz ruido", text: "Sube una historia con #TodosSomosElEspino. Que nadie diga que no sabía.", cta: "Compartir", href: "#compartir" },
+  { title: "Escríbele a tu alcaldía", text: "Un correo, una llamada. Los representantes leen más de lo que crees.", cta: "Cómo hacerlo", href: "#como" },
+  { title: "Ve y fotografíalo", text: "Camina los senderos, toma fotos y cuenta lo que viste. Lo que se ve, se defiende.", cta: "Ver guía", href: "#guia" },
 ];
 
 const hashtags = ["#TodosSomosElEspino", "#NoAlCIFCO", "#SalvemosElEspino", "#ElSalvadorVerde", "#BosqueUrbano"];
@@ -52,128 +19,102 @@ const hashtags = ["#TodosSomosElEspino", "#NoAlCIFCO", "#SalvemosElEspino", "#El
 export default function MovementSection() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+  const [copied, setCopied] = useState("");
 
-  const shareTwitter = () => {
-    const text = "¡Únete al movimiento! El proyecto CIFCO amenaza destruir 55,711 m² del bosque El Espino en San Salvador. Firma la petición y protege el pulmón verde de nuestra ciudad. #TodosSomosElEspino #NoAlCIFCO";
-    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank");
+  const copy = (tag: string) => {
+    navigator.clipboard?.writeText(tag);
+    setCopied(tag);
+    setTimeout(() => setCopied(""), 1400);
   };
 
-  const shareWhatsApp = () => {
-    const text = "🌿 ¡Salvemos El Espino! El bosque más importante de San Salvador está en peligro. Firma la petición: #TodosSomosElEspino";
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+  const share = (net: "wa" | "x") => {
+    const text = "El Espino, el pulmón verde de San Salvador, está en peligro. Firma y comparte: #TodosSomosElEspino #NoAlCIFCO";
+    const url = net === "wa" ? `https://wa.me/?text=${encodeURIComponent(text)}` : `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener");
   };
 
   return (
-    <section id="movimiento" ref={ref} className="relative py-24 bg-[#0F172A] overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(34,212,120,0.08)_0%,transparent_60%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(255,107,53,0.06)_0%,transparent_60%)]" />
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <span className="inline-block px-4 py-1.5 rounded-full bg-[#FF6B35]/10 border border-[#FF6B35]/30 text-[#FF6B35] text-sm font-semibold mb-4">
-            🌱 Todos Somos El Espino
-          </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white mb-4">
-            Únete al{" "}
-            <span className="gradient-text">movimiento</span>
-          </h2>
-          <p className="text-white/60 max-w-2xl mx-auto text-lg">
-            La ciudadanía es la última línea de defensa. Estas son las 4 cosas que puedes hacer hoy.
-          </p>
-        </motion.div>
-
-        {/* Action cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-          {actions.map((action, i) => {
-            const Icon = action.icon;
-            return (
-              <motion.div
-                key={action.title}
-                initial={{ opacity: 0, y: 40 }}
-                animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                className={`glass rounded-2xl p-6 flex flex-col gap-4 group hover:-translate-y-2 transition-transform duration-300 ${
-                  action.primary ? "border-[#FF6B35]/40" : "border-white/10"
-                }`}
-              >
-                <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform"
-                  style={{ backgroundColor: `${action.color}20` }}
-                >
-                  {action.emoji}
-                </div>
-                <h3 className="text-white font-bold text-lg">{action.title}</h3>
-                <p className="text-white/60 text-sm leading-relaxed flex-1">{action.description}</p>
-                <motion.a
-                  href={action.href}
-                  target={action.href.startsWith("http") ? "_blank" : "_self"}
-                  rel={action.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="text-center py-2.5 px-4 rounded-xl font-semibold text-sm transition-colors"
-                  style={{
-                    backgroundColor: action.primary ? action.color : `${action.color}20`,
-                    color: action.primary ? "white" : action.color,
-                  }}
-                >
-                  {action.cta}
-                </motion.a>
-              </motion.div>
-            );
-          })}
+    <section id="movimiento" ref={ref} className="relative bg-[#0F172A] text-[#E8FDDB] py-24 lg:py-32 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Título editorial, alineado a la izquierda como el hero */}
+        <div className="grid lg:grid-cols-[1.2fr_1fr] gap-8 items-end mb-16 lg:mb-24">
+          <motion.h2
+            initial={{ opacity: 0, y: 40 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.7 }}
+            className="text-[44px] sm:text-[72px] lg:text-[88px] leading-[0.9] [font-family:var(--font-climate)]"
+            style={climate}
+          >
+            Todos<br />somos<br />
+            <span className="text-transparent" style={{ WebkitTextStroke: "2px #22D478" }}>El Espino</span>
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={inView ? { opacity: 1 } : {}}
+            transition={{ delay: 0.3 }}
+            className="text-lg lg:text-xl text-[#E8FDDB]/70 max-w-md lg:justify-self-end"
+          >
+            No hace falta ser activista. Hacen falta cuatro cosas que puedes hacer hoy, desde donde estés.
+          </motion.p>
         </div>
 
-        {/* Hashtags */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="text-center mb-10"
-        >
-          <p className="text-white/50 text-sm mb-4">Usa estos hashtags en redes sociales:</p>
-          <div className="flex flex-wrap justify-center gap-3">
-            {hashtags.map((tag) => (
-              <span
-                key={tag}
-                className="px-4 py-2 rounded-full glass text-[#22D478] text-sm font-semibold border border-[#22D478]/20 hover:border-[#22D478]/50 cursor-pointer transition-all hover:scale-105"
-                onClick={() => navigator.clipboard?.writeText(tag)}
+        {/* Acciones como lista numerada, no como tarjetas */}
+        <ol className="border-t border-[#E8FDDB]/15">
+          {actions.map((a, i) => (
+            <motion.li
+              key={a.title}
+              initial={{ opacity: 0, x: -30 }}
+              animate={inView ? { opacity: 1, x: 0 } : {}}
+              transition={{ duration: 0.5, delay: 0.2 + i * 0.1 }}
+              className="border-b border-[#E8FDDB]/15"
+            >
+              <a
+                href={a.href}
+                target={a.href.startsWith("http") ? "_blank" : undefined}
+                rel={a.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                className={`group relative grid grid-cols-[auto_1fr] sm:grid-cols-[110px_1fr_1.2fr_auto] gap-x-6 gap-y-2 items-center py-7 sm:py-9 px-2 overflow-hidden transition-colors duration-300 ${i === 0 ? "hover:text-white" : "hover:text-[#0F172A]"}`}
               >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </motion.div>
+                <span className={`absolute inset-0 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(.7,0,.2,1)] ${i === 0 ? "bg-[#FF6B35]" : "bg-[#22D478]"}`} aria-hidden />
+                <span className={`relative text-[40px] sm:text-[56px] leading-none [font-family:var(--font-climate)] ${i === 0 ? "text-[#FF6B35]" : "text-[#22D478]"} group-hover:text-current transition-colors`} style={climate}>
+                  0{i + 1}
+                </span>
+                <h3 className="relative text-xl sm:text-2xl font-bold">{a.title}</h3>
+                <p className="relative col-span-2 sm:col-span-1 text-[#E8FDDB]/60 group-hover:text-current transition-colors">{a.text}</p>
+                <span className="relative hidden sm:inline-flex items-center gap-1 font-semibold whitespace-nowrap">
+                  {a.cta}
+                  <ArrowUpRight className="w-5 h-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                </span>
+              </a>
+            </motion.li>
+          ))}
+        </ol>
 
-        {/* Quick share */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={inView ? { opacity: 1 } : {}}
-          transition={{ delay: 0.7 }}
-          className="flex flex-col sm:flex-row gap-4 justify-center"
-        >
-          <motion.button
-            onClick={shareWhatsApp}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#25D366] text-white font-semibold hover:bg-[#20ba5a] transition-colors"
-          >
-            <span>📱</span> Compartir en WhatsApp
-          </motion.button>
-          <motion.button
-            onClick={shareTwitter}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-black text-white font-semibold hover:bg-gray-900 transition-colors border border-white/20"
-          >
-            <span>𝕏</span> Compartir en X/Twitter
-          </motion.button>
-        </motion.div>
+        {/* Hashtags como stickers pegados, se copian al tocarlos */}
+        <div id="compartir" className="mt-20 grid lg:grid-cols-[1fr_auto] gap-10 items-center">
+          <div>
+            <p className="text-xs font-bold tracking-[0.2em] uppercase text-[#E8FDDB]/50 mb-5">Toca uno para copiarlo</p>
+            <div className="flex flex-wrap gap-3">
+              {hashtags.map((tag, i) => (
+                <motion.button
+                  key={tag}
+                  type="button"
+                  onClick={() => copy(tag)}
+                  initial={{ opacity: 0, scale: 0.6, rotate: 0 }}
+                  animate={inView ? { opacity: 1, scale: 1, rotate: [-3, 2, -1.5, 3, -2][i] } : {}}
+                  transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.6 + i * 0.07 }}
+                  whileHover={{ rotate: 0, scale: 1.06 }}
+                  className={`px-4 py-2 rounded-md font-bold shadow-[3px_3px_0_#0b1120] ${["bg-[#BEF6AF] text-[#0F172A]", "bg-[#FF6B35] text-white", "bg-[#22D478] text-[#0F172A]", "bg-[#FCD34D] text-[#0F172A]", "bg-[#E8FDDB] text-[#0F172A]"][i]}`}
+                >
+                  {copied === tag ? "¡Copiado!" : tag}
+                </motion.button>
+              ))}
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <button onClick={() => share("wa")} className="min-h-11 px-6 rounded-full border-2 border-[#E8FDDB]/30 font-semibold hover:border-[#22D478] hover:text-[#22D478] transition-colors">WhatsApp</button>
+            <button onClick={() => share("x")} className="min-h-11 px-6 rounded-full border-2 border-[#E8FDDB]/30 font-semibold hover:border-[#22D478] hover:text-[#22D478] transition-colors">X / Twitter</button>
+          </div>
+        </div>
       </div>
     </section>
   );
